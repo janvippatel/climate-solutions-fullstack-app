@@ -11,70 +11,71 @@
 
     <%- include('partials/navbar', { page: '' }) %> <!-- No page in the navbar for this view -->
 
-    <div class="max-w-md mx-auto mt-8 p-6 bg-white rounded-lg shadow-lg">
-        <h1 class="text-2xl font-semibold mb-6">Edit Project: <%= project.title %></h1>
-      
-        <form action="/solutions/editProject" method="POST" class="space-y-6">
-            <!-- Hidden ID Field to track the project being edited -->
-            <input type="hidden" name="id" value="<%= project.id %>" />
+    <div class="hero bg-gray-200 rounded-lg p-6">
+        <div class="hero-content text-center">
+            <div class="max-w-md">
+                <h1 class="text-2xl font-bold mb-6">Edit Project</h1>
+                <p><%= project.title %></p>
+            </div>
+        </div>
+    </div>
 
-            <!-- Title -->
-            <div>
-                <label for="title" class="block text-sm font-medium text-gray-700">Title:</label>
-                <input type="text" id="title" name="title" value="<%= project.title %>" required class="mt-1 p-3 w-full border-2 border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+    <form action="/solutions/addProject" method="post">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-gray-200"> <!-- Adjusted gap between columns -->
+
+            <div class="mb-6">
+                <label for="title" class="block font-medium my-2">Title</label>
+                <input type="text" id="title" name="title" value="<%= project.title %>" required style="width: 100%;" class="rounded-md px-3 py-2">
             </div>
             
-            <!-- Feature Image URL -->
-            <div>
-                <label for="feature_img_url" class="block text-sm font-medium text-gray-700">Feature Image URL:</label>
-                <input type="url" id="feature_img_url" name="feature_img_url" value="<%= project.feature_img_url %>" required class="mt-1 p-3 w-full border-2 border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+            <div class="mb-6">
+                <label for="feature_img_url" class="block font-medium my-2">Feature Image (URL)</label>
+                <input type="url" id="feature_img_url" name="feature_img_url" value="<%= project.feature_img_url %>" required style="width: 100%;" class="rounded-md px-3 py-2">
             </div>
             
-            <!-- Sector -->
-            <div>
-                <label for="sector_id" class="block text-sm font-medium text-gray-700">Sector:</label>
-                <select id="sector_id" name="sector_id" required class="mt-1 p-3 w-full border-2 border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            <div class="mb-6">
+                <label for="sector_id" class="block font-medium my-2">Sector</label>
+                <select id="sector_id" name="sector_id" required style="width: 100%;" class="rounded-md px-3 py-2">
                     <% sectors.forEach(sector => { %>
                         <option value="<%= sector.id %>" <%= (project.sector_id == sector.id) ? "selected" : "" %> ><%= sector.sector_name %></option>
                     <% }) %>
                 </select>
             </div>
             
-            <!-- Introduction -->
-            <div>
-                <label for="intro_short" class="block text-sm font-medium text-gray-700">Introduction:</label>
-                <textarea id="intro_short" name="intro_short" required class="mt-1 p-3 w-full border-2 border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"><%= project.intro_short %></textarea>
+            <div class="mb-6">
+                <label for="intro_short" class="block font-medium my-2">Intro</label>
+                <textarea id="intro_short" name="intro_short" required style="width: 100%;" class="rounded-md px-3 py-2"><%= project.intro_short %></textarea>
             </div>
             
-            <!-- Summary -->
-            <div>
-                <label for="summary_short" class="block text-sm font-medium text-gray-700">Summary:</label>
-                <textarea id="summary_short" name="summary_short" required class="mt-1 p-3 w-full border-2 border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"><%= project.summary_short %></textarea>
+            <div class="mb-6">
+                <label for="summary_short" class="block font-medium my-2">Short Summary</label>
+                <textarea id="summary_short" name="summary_short" required style="width: 100%;" class="rounded-md px-3 py-2"><%= project.summary_short %></textarea>
             </div>
             
-            <!-- Impact -->
-            <div>
-                <label for="impact" class="block text-sm font-medium text-gray-700">Impact:</label>
-                <textarea id="impact" name="impact" required class="mt-1 p-3 w-full border-2 border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"><%= project.impact %></textarea>
+            <div class="mb-6">
+                <label for="impact" class="block font-medium my-2">Impact</label>
+                <textarea id="impact" name="impact" required style="width: 100%;" class="rounded-md px-3 py-2"><%= project.impact %></textarea>
             </div>
             
-            <!-- Source URL -->
-            <div>
-                <label for="original_source_url" class="block text-sm font-medium text-gray-700">Source URL:</label>
-                <input type="url" id="original_source_url" name="original_source_url" value="<%= project.original_source_url %>" required class="mt-1 p-3 w-full border-2 border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+            <div class="mb-6">
+                <label for="original_source_url" class="block font-medium my-2">Original Source (URL)</label>
+                <input type="url" id="original_source_url" name="original_source_url" value="<%= project.original_source_url %>" required style="width: 100%;" class="rounded-md px-3 py-2">
             </div>
-            
-            <div class="flex justify-between mt-6">
-                <!-- Update Project Button -->
-                <button type="submit" class="bg-blue-600 text-white py-2 px-6 text-lg rounded-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-200 ease-in-out">
+
+            <div class="flex justify-center gap-4"> <!-- Added gap between buttons -->
+
+                <button type="submit" class="mt-4 bg-blue-600 text-white py-2 px-6 text-lg rounded-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-200 ease-in-out">
                     Update Project
                 </button>
                 
-                <a href="/solutions/deleteProject/<%= project.id %>" class="bg-red-600 text-white py-2 px-6 text-lg rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all duration-200 ease-in-out">Delete Project</a>
+                <a href="/solutions/deleteProject/<%= project.id %>" class="mt-4 bg-red-600 text-white py-6 px-6 text-lg rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all duration-200 ease-in-out">
+                    Delete Project
+                </a>
                 
             </div>
-        </form>
-    </div>
-    
+
+        </div>
+    </form>
+
 </body>
 </html>

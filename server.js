@@ -6,8 +6,8 @@
 // *
 // * https://www.senecapolytechnic.ca/about/policies/academic-integrity-policy.html
 // *
-// * Name: Janvi Parimal Patel   Student ID: 151727229  Date: 13th November 2024
-// * Published URL:
+// * Name: Janvi Parimal Patel   Student ID: 151727229  Date: 15th November 2024
+// * Published URL: https://as5-ivory.vercel.app/
 // *******************************************************************************/
 
 
@@ -19,6 +19,11 @@ require('pg');
 
 const express = require('express');
 const Sequelize = require('sequelize');
+//
+const authData = require('./modules/auth-service');
+const clientSessions = require('client-sessions'); // Require client-sessions
+
+
 
 // // set up sequelize to point to our postgres database
 let sequelize = new Sequelize('neondb', 'neondb_owner', 'XVK1piD5wWSI', {
@@ -42,25 +47,11 @@ sequelize
     console.log('Unable to connect to the database:', err);
   });
 
-// const Project = sequelize.define('Project', {
-//   title: Sequelize.STRING,
-//   description: Sequelize.TEXT,
-// });
 
-// sequelize.sync().then(() => {
-//   // create a new "Project" and add it to the database
-//   Project.create({
-//     title: 'Project1',
-//     description: 'First Project',
-//   })
-//     .then((project) => {
-//       // you can now access the newly created Project via the variable project
-//       console.log('success!');
-//     })
-//     .catch((error) => {
-//       console.log('something went wrong!');
-//     });
-// });
+  authData.initialize()
+  .then(() => console.log('Auth Service Initialized'))
+  .catch((err) => console.log(`Error initializing auth service: ${err}`));
+
 const path = require('path'); // to help with file paths
 const projectData = require("./modules/projects"); // Make sure this points to the correct module
 const { deleteProject, getProjectById, getAllSectors, editProject } = require('./modules/projects');
@@ -79,13 +70,53 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Middleware to parse URL-encoded data (form submissions)
 app.use(express.urlencoded({ extended: true }));
 
-// Initialize the project data
-projectData.initialize();
+///
+app.use(clientSessions({
+  cookieName: 'session', // Name of the cookie
+  secret: 'your-secret-key-here', // Secret key to sign the session
+  duration: 24 * 60 * 60 * 1000, // Duration of the session (24 hours in milliseconds)
+  activeDuration: 1000 * 60 * 5, // Session will refresh every 5 minutes of activity
+  // httpOnly: true, // Cookie is accessible only by the server
+  // secure: false, // Set to true if using https
+  // ephemeral: true, // The cookie will be deleted after the browser is closed
+}));
 
-// Start the server
-app.listen(HTTP_PORT, () => {
-    console.log(`Server is running on http://localhost:${HTTP_PORT}`);
+app.use((req, res, next) => {
+  res.locals.session = req.session; // Make session available to views
+  next();
 });
+
+
+function ensureLogin(req, res, next) {
+  if (!req.session.user) {
+    res.redirect('/login');
+  } else {
+    next();
+  }
+}
+
+
+// Initialize the project data
+// projectData.initialize();
+
+// // Start the server
+// app.listen(HTTP_PORT, () => {
+//     console.log(`Server is running on http://localhost:${HTTP_PORT}`);
+// });
+
+// Initialize the project data
+// Initialize project data and auth data
+projectData.initialize() // Initialize project data
+    .then(authData.initialize)  // Initialize the auth data (auth service)
+    .then(function() {
+        app.listen(HTTP_PORT, function() {
+            console.log(`Server is running on http://localhost:${HTTP_PORT}`);
+        });
+    })
+    .catch(function(err) {
+        console.log(`Unable to start server: ${err}`);
+    });
+
 
 // Serve home page
 app.get('/', (req, res) => {
@@ -148,7 +179,7 @@ app.get('/solutions/projects/:id', (req, res) => {
 });
 
 // GET route to display the Add Project form
-app.get('/solutions/addProject', (req, res) => {
+app.get('/solutions/addProject',  ensureLogin,(req, res) => {
     // Fetch all sectors to display in the dropdown
     projectData.getAllSectors()
         .then(sectors => {
@@ -174,7 +205,7 @@ app.get('/solutions/deleteProject/:id', (req, res) => {
   
 
 // POST route to handle the form submission for adding a project
-app.post('/solutions/addProject', (req, res) => {
+app.post('/solutions/addProject', ensureLogin, (req, res) => {
     const projectDataFromForm = req.body; // Get the form data
     
     // Add the new project to the database
@@ -187,7 +218,7 @@ app.post('/solutions/addProject', (req, res) => {
         });
 });
 
-/////anishaaa
+
 // Route to render the Add Project form
 app.get('/solutions/addProject', async (req, res) => {
   try {
@@ -198,7 +229,7 @@ app.get('/solutions/addProject', async (req, res) => {
   }
 });
 
-app.get('/solutions/editProject/:id', async (req, res) => {
+app.get('/solutions/editProject/:id',  ensureLogin,async (req, res) => {
     try {
       const projectId = req.params.id;
       
@@ -215,7 +246,7 @@ app.get('/solutions/editProject/:id', async (req, res) => {
 });
 
 // Route for POST request to handle form submission and update the project
-app.post('/solutions/editProject', async (req, res) => {
+app.post('/solutions/editProject',  ensureLogin,async (req, res) => {
     try {
       const projectData = req.body; // Contains form data
       const projectId = req.body.id; // Project ID from the hidden field in the form
@@ -232,7 +263,7 @@ app.post('/solutions/editProject', async (req, res) => {
 });
 
 // Route to delete a project
-app.get('/solutions/deleteProject/:id', async (req, res) => {
+app.get('/solutions/deleteProject/:id',  ensureLogin,async (req, res) => {
   const projectId = req.params.id; // Get the project ID from the URL parameter
   //console.log("Delete request received for project ID:", projectId);
     try {
@@ -249,6 +280,82 @@ app.get('/solutions/deleteProject/:id', async (req, res) => {
       res.render('500', { message: `I'm sorry, but we have encountered the following error: ${err.message}` });
     }
   });
+
+
+ 
+
+
+ 
+
+  // GET /login - Renders the login view
+  // app.get('/login', ensureLogin, (req, res) => {
+  //     res.render('login', { errorMessage: '', userName: '' });
+  // });
+  app.get('/login',  (req, res) => {
+    res.render('login', { errorMessage: '', userName: '' });
+});
+  
+  // GET /register - Renders the register view
+  app.get('/register',  (req, res) => {
+      res.render('register', { errorMessage: '', successMessage: '', userName: '' });
+  });
+  
+  // POST /register - Handles user registration
+  app.post('/register', (req, res) => {
+      const userData = req.body; // Data from the registration form
+      
+      // Register the user
+      authData.registerUser(userData)
+          .then(() => {
+              res.render('register', { errorMessage: '', successMessage: 'User created', userName: '' });
+          })
+          .catch(err => {
+              res.render('register', { errorMessage: err, successMessage: '', userName: req.body.userName });
+          });
+  });
+  
+  // POST /login - Handles user login
+  app.post('/login',  (req, res) => {
+      req.body.userAgent = req.get('User-Agent'); // Set the User-Agent header
+  
+      // Check the user credentials
+      authData.checkUser(req.body)
+          .then(user => {
+              // Add user data to session
+              req.session.user = {
+                  userName: user.userName,
+                  email: user.email,
+                  loginHistory: user.loginHistory
+              };
+              res.redirect('/solutions/projects');
+          })
+          .catch(err => {
+              res.render('login', { errorMessage: err, userName: req.body.userName });
+          });
+  });
+  
+  // GET /logout - Clears the session and redirects to home
+  app.get('/logout', ensureLogin, (req, res) => {
+      req.session.reset(); // Reset the session
+      res.redirect('/'); // Redirect to home
+  });
+//   app.get('/logout',  (req, res) => {
+//     req.session.reset(); // Reset the session
+//     res.redirect('/'); // Redirect to home
+// });
+  
+  // GET /userHistory - Protected route, renders the userHistory view
+  app.get('/userHistory', ensureLogin, (req, res) => {
+      res.render('userHistory',{user: req.session.user}); // Assuming no data is needed for this view
+  });
+  
+
+
+
+
+
+
+
 
   
   //module.exports = router;
